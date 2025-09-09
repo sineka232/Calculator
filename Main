@@ -1,0 +1,92 @@
+import sys
+import math
+from PyQt5.QtWidgets import QApplication, QWidget, QVBoxLayout, QLineEdit, QGridLayout, QPushButton
+from PyQt5.QtCore import Qt
+
+class Calculator(QWidget):
+    def __init__(self):
+        super().__init__()
+        self.setWindowTitle("PyQt5 Calculator")
+        self.setGeometry(100, 100, 320, 450)
+        self.createUI()
+
+    def createUI(self):
+        layout = QVBoxLayout()
+
+        # Display
+        self.display = QLineEdit()
+        self.display.setAlignment(Qt.AlignRight)
+        self.display.setFixedHeight(50)
+        self.display.setStyleSheet("font-size: 18px;")
+        layout.addWidget(self.display)
+
+        # Buttons
+        grid = QGridLayout()
+        buttons = [
+            "7", "8", "9", "/", "x²",
+            "4", "5", "6", "*", "√",
+            "1", "2", "3", "-", "←",
+            "0", ".", "=", "+", "C"
+        ]
+
+        row, col = 0, 0
+        for button in buttons:
+            btn = QPushButton(button)
+            btn.setFixedSize(60, 60)
+            btn.setStyleSheet("font-size: 16px;")
+            btn.clicked.connect(self.onButtonClick)
+            grid.addWidget(btn, row, col)
+            col += 1
+            if col > 4:
+                col = 0
+                row += 1
+
+        layout.addLayout(grid)
+        self.setLayout(layout)
+
+    def onButtonClick(self):
+        sender = self.sender().text()
+
+        if sender == "=":
+            try:
+                result = str(eval(self.display.text()))
+                self.display.setText(result)
+            except Exception:
+                self.display.setText("Error")
+
+        elif sender == "C":
+            self.display.clear()
+
+        elif sender == "←":  # Backspace
+            current_text = self.display.text()
+            self.display.setText(current_text[:-1])
+
+        elif sender == "x²":  # Square
+            try:
+                value = float(self.display.text())
+                self.display.setText(str(value ** 2))
+            except ValueError:
+                self.display.setText("Error")
+
+        elif sender == "√":  # Square Root
+            try:
+                value = float(self.display.text())
+                if value < 0:
+                    self.display.setText("Error")
+                else:
+                    self.display.setText(str(math.sqrt(value)))
+            except ValueError:
+                self.display.setText("Error")
+
+        else:
+            self.display.setText(self.display.text() + sender)
+
+
+if __name__ == "__main__":
+    app = QApplication(sys.argv)
+    window = Calculator()
+    window.show()
+    sys.exit(app.exec_())
+
+
+
